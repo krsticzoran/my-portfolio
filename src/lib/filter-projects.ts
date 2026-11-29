@@ -1,5 +1,5 @@
-import type { Project } from "@/data/projects-data";
 import type { FilterType } from "@/lib/types";
+import type { Project } from "@/sanity/projects";
 
 // Projects shown for the selected filter tab. "all" or no filter shows everything.
 // Generic over anything with a `type`, so tests can pass small plain objects.
