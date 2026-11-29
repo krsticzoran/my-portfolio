@@ -124,8 +124,6 @@ export default function ExpandableCardDemo({
                   width={active.image.width}
                   height={active.image.height}
                   src={active.image.url}
-                  placeholder={active.image.lqip ? "blur" : "empty"}
-                  blurDataURL={active.image.lqip ?? undefined}
                   alt={active.title}
                   className="w-full h-auto sm:rounded-tr-lg sm:rounded-tl-lg object-cover object-top"
                 />

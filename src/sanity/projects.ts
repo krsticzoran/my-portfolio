@@ -18,8 +18,7 @@ const PROJECTS_QUERY = `*[_type == "project"] | order(orderRank) {
     hotspot,
     "url": asset->url,
     "width": asset->metadata.dimensions.width,
-    "height": asset->metadata.dimensions.height,
-    "lqip": asset->metadata.lqip
+    "height": asset->metadata.dimensions.height
   }
 }`;
 
@@ -43,7 +42,6 @@ const projectSchema = z.object({
     url: httpsUrl,
     width: z.number(),
     height: z.number(),
-    lqip: z.string().nullable(),
     // The point (0–1 on each axis) that must stay visible when the card crops the image
     hotspot: z.object({ x: z.number(), y: z.number() }).nullable(),
   }),

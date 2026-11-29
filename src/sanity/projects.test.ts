@@ -36,13 +36,13 @@ describe("getProjects", () => {
     expect(cacheTag).toHaveBeenCalledWith("project");
   });
 
-  it("accepts a project without links and an image without hotspot or lqip", async () => {
+  it("accepts a project without links and an image without a hotspot", async () => {
     // GROQ sends null, not a missing key, for an empty field
     const minimal = {
       ...PROJECT,
       ctaLink: null,
       github: null,
-      image: { ...PROJECT.image, lqip: null, hotspot: null },
+      image: { ...PROJECT.image, hotspot: null },
     };
     sanityReturns([minimal]);
 

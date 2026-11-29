@@ -36,8 +36,6 @@ export default function ProjectCard({ card, id, setActive }: Props) {
             src={card.image.url}
             alt="" // the title right below already names the card
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 36vw, 48vw"
-            placeholder={card.image.lqip ? "blur" : "empty"}
-            blurDataURL={card.image.lqip ?? undefined}
             className="rounded-lg object-cover"
             // The card crops the image: the hotspot set in the Studio stays visible,
             // and without one the top of the screenshot does, as before

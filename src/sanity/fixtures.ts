@@ -23,7 +23,6 @@ export const PROJECT: Project = {
     url: "https://cdn.sanity.io/images/rrt4k613/production/abc-1600x900.webp",
     width: 1600,
     height: 900,
-    lqip: "data:image/jpeg;base64,AAAA",
     hotspot: { x: 0.5, y: 0.3 },
   },
 };
