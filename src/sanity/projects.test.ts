@@ -2,39 +2,13 @@ import { cacheTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { client } from "./client";
+import { PROJECT } from "./fixtures";
 import { getProjects } from "./projects";
 
 // Outside Next, cacheTag/cacheLife would throw, and "use cache" is just an ignored string
 vi.mock("next/cache", () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
 // The real client would read env variables and go to the network
 vi.mock("./client", () => ({ client: { fetch: vi.fn() } }));
-
-// One project as the GROQ query returns it from Sanity
-const PROJECT = {
-  _id: "abc123",
-  title: "RankinWorld",
-  type: "client",
-  description: "Next.js, TypeScript, Tailwind CSS",
-  year: "2025",
-  ctaLink: "https://rankinworld.com",
-  github: "https://github.com/krsticzoran/rankinworld",
-  content: [
-    {
-      _type: "block",
-      _key: "k1",
-      style: "normal",
-      markDefs: [],
-      children: [{ _type: "span", _key: "s1", text: "A ranking app.", marks: ["strong"] }],
-    },
-  ],
-  image: {
-    url: "https://cdn.sanity.io/images/rrt4k613/production/abc-1600x900.webp",
-    width: 1600,
-    height: 900,
-    lqip: "data:image/jpeg;base64,AAAA",
-    hotspot: { x: 0.5, y: 0.3 },
-  },
-};
 
 // Makes the mocked client.fetch answer with `response`. client.fetch has several overloads and
 // TypeScript checks the mock against the wrong one, so the value is cast; the tests feed it bad

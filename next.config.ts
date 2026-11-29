@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Recommended together with cacheComponents; becomes the default in the next major version
   partialPrefetching: true,
+  images: {
+    // Only this project's Sanity images: a wider pattern would let anyone run their own images
+    // through our image optimizer (and our quota)
+    remotePatterns: [new URL("https://cdn.sanity.io/images/rrt4k613/production/**")],
+  },
   experimental: {
     // Inline the (small) global CSS into the HTML so it doesn't block the first render
     // with an extra request. Fine for a one-page site where per-file CSS caching matters little.

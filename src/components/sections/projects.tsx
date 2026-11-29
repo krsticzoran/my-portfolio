@@ -1,23 +1,19 @@
-"use client";
-
-import { useState } from "react";
-
-import { FilterType } from "@/lib/types";
+import { getProjects } from "@/sanity/projects";
 
 import Container from "../layout/container";
-import ExpandableCardDemo from "../ui/expandable-card-demo";
-import ToggleBtn from "../ui/toggle-btn";
+import ProjectList from "../ui/project-list";
 
-export default function Projects() {
-  const [filter, setFilter] = useState<FilterType>("client");
+// Server component: fetches the projects (cached, see getProjects) and hands them to the
+// interactive list as plain data
+export default async function Projects() {
+  const projects = await getProjects();
   return (
     <Container
       as="section"
       id="projects"
       className="mt-24 md:mt-28 lg:mt-32 2xl:mt-36 scroll-mt-30 lg:scroll-mt-40"
     >
-      <ToggleBtn onFilterChange={setFilter} />
-      <ExpandableCardDemo type={filter} />
+      <ProjectList projects={projects} />
     </Container>
   );
 }

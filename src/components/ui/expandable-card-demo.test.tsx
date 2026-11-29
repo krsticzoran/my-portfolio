@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { PROJECT } from "@/sanity/fixtures";
+
 import ExpandableCardDemo from "./expandable-card-demo";
 
 const openRankinWorld = () => {
@@ -16,7 +18,7 @@ describe("ExpandableCardDemo scroll lock", () => {
   });
 
   it("unlocks the page when the list unmounts with the modal open", () => {
-    const { unmount } = render(<ExpandableCardDemo />);
+    const { unmount } = render(<ExpandableCardDemo projects={[PROJECT]} />);
     openRankinWorld();
     expect(document.body.style.overflow).toBe("hidden");
 
@@ -27,7 +29,7 @@ describe("ExpandableCardDemo scroll lock", () => {
 
   it("restores the overflow value it found, not a fixed one", () => {
     document.body.style.overflow = "scroll";
-    const { unmount } = render(<ExpandableCardDemo />);
+    const { unmount } = render(<ExpandableCardDemo projects={[PROJECT]} />);
     openRankinWorld();
     expect(document.body.style.overflow).toBe("hidden");
 

@@ -2,22 +2,29 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 
+import { PortableText } from "@portabletext/react";
 import { IconBrandGithub, IconPlayerPlay } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 
 import { CloseIcon } from "@/components/ui/close-icon";
-import { projectsData } from "@/data/projects-data";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import { filterProjects } from "@/lib/filter-projects";
 import { FilterType } from "@/lib/types";
+import type { Project } from "@/sanity/projects";
 
 import ProjectCard from "./project-card";
 
-export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
-  const cards = filterProjects(projectsData, type);
+export default function ExpandableCardDemo({
+  projects,
+  type,
+}: {
+  projects: Project[];
+  type?: FilterType;
+}) {
+  const cards = filterProjects(projects, type);
   // The open project, or null when the modal is closed
-  const [active, setActive] = useState<(typeof cards)[number] | null>(null);
+  const [active, setActive] = useState<Project | null>(null);
   const ref = useRef<HTMLDivElement>(null!);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   // The element that had focus when the modal opened (the project card), to return focus to on close
@@ -82,7 +89,7 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
         {active ? (
           <div className="fixed inset-0 flex justify-center items-start sm:items-center z-[100]">
             <motion.div
-              layoutId={`card-${active.title}-${id}`}
+              layoutId={`card-${active._id}-${id}`}
               ref={ref}
               role="dialog"
               aria-modal="true"
@@ -90,7 +97,7 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
               className="relative w-full max-w-[600px] overflow-y-auto shadow-lg h-[100dvh] sm:h-fit md:max-h-[90%]  flex flex-col  bg-white sm:rounded-3xl overflow-hidden "
             >
               <motion.button
-                key={`button-${active.title}-${id}`}
+                key={`button-${active._id}-${id}`}
                 ref={closeButtonRef}
                 aria-label="Close project details"
                 layout
@@ -111,11 +118,14 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
               >
                 <CloseIcon />
               </motion.button>
-              <motion.div layoutId={`image-${active.title}-${id}`}>
+              <motion.div layoutId={`image-${active._id}-${id}`}>
                 <Image
-                  width={800}
-                  height={800}
-                  src={active.src}
+                  // The real size, so the browser reserves the right height before the image loads
+                  width={active.image.width}
+                  height={active.image.height}
+                  src={active.image.url}
+                  placeholder={active.image.lqip ? "blur" : "empty"}
+                  blurDataURL={active.image.lqip ?? undefined}
                   alt={active.title}
                   className="w-full h-auto sm:rounded-tr-lg sm:rounded-tl-lg object-cover object-top"
                 />
@@ -126,13 +136,13 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
                   <div>
                     <motion.h3
                       id={`modal-title-${id}`}
-                      layoutId={`title-${active.title}-${id}`}
+                      layoutId={`title-${active._id}-${id}`}
                       className="text-xl font-semibold text-background tracking-tight"
                     >
                       {active.title}
                     </motion.h3>
                     <motion.p
-                      layoutId={`description-${active.title}-${id}`}
+                      layoutId={`description-${active._id}-${id}`}
                       className="text-xs sm:text-sm text-zinc-500  mt-1 tracking-wide uppercase"
                     >
                       {active.description}
@@ -147,7 +157,7 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
                     exit={{ opacity: 0 }}
                     className="text-zinc-700 dark:text-zinc-300 text-sm md:text-base lg:text-base leading-relaxed h-fit pb-10 flex flex-col items-start gap-4 overflow-auto [scrollbar-width:none] [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch]"
                   >
-                    {typeof active.content === "function" ? active.content() : active.content}
+                    <PortableText value={active.content} />
                   </motion.div>
                 </div>
                 <div className="flex  px-4 mb-5 flex-grow">
@@ -166,7 +176,7 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
                         className="inline-flex items-center px-4 py-2 text-sm rounded-md font-bold cursor-pointer transition bg-background text-foreground hover:bg-zinc-800"
                       >
                         <IconPlayerPlay size={16} className="mr-2" />
-                        {active.ctaText ?? "Open Site"}
+                        Open Site
                       </motion.a>
                     ) : null}
                     {active.github ? (
@@ -188,13 +198,8 @@ export default function ExpandableCardDemo({ type }: { type?: FilterType }) {
         ) : null}
       </AnimatePresence>
       <ul className=" mx-auto w-full gap-4">
-        {cards.map((card, index) => (
-          <ProjectCard
-            key={`card-${card.title}-${index}-${id}`}
-            card={card}
-            id={id}
-            setActive={setActive}
-          />
+        {cards.map((card) => (
+          <ProjectCard key={card._id} card={card} id={id} setActive={setActive} />
         ))}
       </ul>
     </>
