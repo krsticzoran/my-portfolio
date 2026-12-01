@@ -15,6 +15,11 @@ updates:
       npm-minor-patch:
         update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
+    ignore:
+      # ESLint 10 breaks eslint-plugin-import (import/order crashes when it reports an error,
+      # see PR #41). Remove once eslint-plugin-import or eslint-config-next supports v10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions used in the workflows
   - package-ecosystem: "github-actions"
