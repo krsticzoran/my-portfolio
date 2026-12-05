@@ -1,7 +1,7 @@
-import { PortableText } from "@portabletext/react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
+import ArticleBody from "@/components/case-study/article-body";
 import Container from "@/components/layout/container";
 import { getCaseStudy, getCaseStudySlugs } from "@/sanity/case-studies";
 
@@ -53,8 +53,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
           className="mt-8 w-full h-auto rounded-xl"
         />
 
-        <div className="mt-10 text-zinc-300 leading-relaxed">
-          <PortableText value={body} />
+        <div className="mt-10 text-base sm:text-lg text-zinc-300 leading-relaxed">
+          <ArticleBody body={body} />
         </div>
       </article>
     </Container>
