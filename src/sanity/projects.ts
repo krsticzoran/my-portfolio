@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 
 import { client } from "./client";
+import { httpsUrl, sanityImage } from "./schemas";
 
 // Sorted by the drag order from the Studio; `asset->` pulls the image's file data
 // (stored as a separate asset document) into the same request
@@ -22,10 +23,6 @@ const PROJECTS_QUERY = `*[_type == "project"] | order(orderRank) {
   }
 }`;
 
-// The Studio already accepts only https; this is the second line of defense for documents that
-// arrive by import or API. It also rejects schemes like `javascript:` in an href.
-const httpsUrl = z.url({ protocol: /^https$/ });
-
 // GROQ returns null (not a missing key) for an empty field, so optional fields are nullable
 const projectSchema = z.object({
   _id: z.string(),
@@ -38,10 +35,7 @@ const projectSchema = z.object({
   // Only the outer shape: rendering the blocks is @portabletext/react's job, and the Studio
   // already allows nothing but paragraphs and bold
   content: z.array(z.looseObject({ _type: z.string(), _key: z.string() })).min(1),
-  image: z.object({
-    url: httpsUrl,
-    width: z.number(),
-    height: z.number(),
+  image: sanityImage.extend({
     // The point (0–1 on each axis) that must stay visible when the card crops the image
     hotspot: z.object({ x: z.number(), y: z.number() }).nullable(),
   }),
