@@ -3,9 +3,10 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 
 import { PortableText } from "@portabletext/react";
-import { IconBrandGithub, IconPlayerPlay } from "@tabler/icons-react";
+import { IconBrandGithub, IconFileText, IconPlayerPlay } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { CloseIcon } from "@/components/ui/close-icon";
 import { useOutsideClick } from "@/hooks/use-outside-click";
@@ -164,7 +165,8 @@ export default function ExpandableCardDemo({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="flex mt-auto gap-2"
+                    // Wraps on narrow screens, where three buttons don't fit in one row
+                    className="flex flex-wrap mt-auto gap-2"
                   >
                     {active.ctaLink ? (
                       <motion.a
@@ -187,6 +189,21 @@ export default function ExpandableCardDemo({
                         <IconBrandGithub size={16} className="mr-2" />
                         GitHub
                       </motion.a>
+                    ) : null}
+                    {/* Only for projects with a case study. A Link, not <a>: the article is on
+                        this site, so it opens in the same tab without a full page reload.
+                        Next keeps this page hidden with its state while the article is shown,
+                        so the modal is closed on the way out; otherwise it would reappear when
+                        the visitor comes back with Back or the Home link. */}
+                    {active.caseStudySlug ? (
+                      <Link
+                        href={`/case-studies/${active.caseStudySlug}`}
+                        onClick={() => setActive(null)}
+                        className="inline-flex items-center px-4 py-2 text-sm rounded-md font-bold cursor-pointer bg-foreground text-background border border-background hover:bg-zinc-200 transition"
+                      >
+                        <IconFileText size={16} className="mr-2" />
+                        Read case study
+                      </Link>
                     ) : null}
                   </motion.div>
                 </div>

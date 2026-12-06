@@ -28,12 +28,20 @@ describe("getProjects", () => {
     await expect(getProjects()).resolves.toEqual([PROJECT]);
   });
 
-  it("tags the cache so the webhook can revalidate it", async () => {
+  it("tags the cache with both document types it reads", async () => {
     sanityReturns([PROJECT]);
 
     await getProjects();
 
-    expect(cacheTag).toHaveBeenCalledWith("project");
+    // Publishing a case study must refresh the list too, or its button would not appear
+    expect(cacheTag).toHaveBeenCalledWith("project", "caseStudy");
+  });
+
+  it("returns the slug of the project's case study", async () => {
+    const withCaseStudy = { ...PROJECT, caseStudySlug: "learn-plus-strapi-to-payload" };
+    sanityReturns([withCaseStudy]);
+
+    await expect(getProjects()).resolves.toEqual([withCaseStudy]);
   });
 
   it("accepts a project without links and an image without a hotspot", async () => {
