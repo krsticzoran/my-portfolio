@@ -30,6 +30,35 @@ test.describe("case study", () => {
     );
   });
 
+  // Next keeps the home page hidden with its state while the article is shown, so a modal left
+  // open would reappear on the way back. The button closes it before leaving.
+  test("comes back to the home page without the modal (browser Back)", async ({ page }) => {
+    await page.goto("/");
+    const dialog = await openProject(page, /^Learn Plus/);
+    await dialog.getByRole("link", { name: "Read case study" }).click();
+    await expect(page).toHaveURL(CASE_STUDY_PATH);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("comes back to the home page without the modal (Home link)", async ({ page, isMobile }) => {
+    // On mobile the nav links are inside the menu sheet; the Back test above covers mobile
+    test.skip(isMobile, "desktop navigation only");
+
+    await page.goto("/");
+    const dialog = await openProject(page, /^Learn Plus/);
+    await dialog.getByRole("link", { name: "Read case study" }).click();
+    await expect(page).toHaveURL(CASE_STUDY_PATH);
+
+    await page.getByRole("navigation").getByRole("link", { name: "Home" }).click();
+
+    await expect(page).toHaveURL("/#hero");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("has no case study button for a project without one", async ({ page }) => {
     await page.goto("/");
     const dialog = await openProject(page, /^Designer Portfolio Landing Page/);

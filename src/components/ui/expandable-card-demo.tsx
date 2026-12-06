@@ -191,10 +191,14 @@ export default function ExpandableCardDemo({
                       </motion.a>
                     ) : null}
                     {/* Only for projects with a case study. A Link, not <a>: the article is on
-                        this site, so it opens in the same tab without a full page reload */}
+                        this site, so it opens in the same tab without a full page reload.
+                        Next keeps this page hidden with its state while the article is shown,
+                        so the modal is closed on the way out; otherwise it would reappear when
+                        the visitor comes back with Back or the Home link. */}
                     {active.caseStudySlug ? (
                       <Link
                         href={`/case-studies/${active.caseStudySlug}`}
+                        onClick={() => setActive(null)}
                         className="inline-flex items-center px-4 py-2 text-sm rounded-md font-bold cursor-pointer bg-foreground text-background border border-background hover:bg-zinc-200 transition"
                       >
                         <IconFileText size={16} className="mr-2" />
