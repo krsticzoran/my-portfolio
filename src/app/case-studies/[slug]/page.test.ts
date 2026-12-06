@@ -1,15 +1,36 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCaseStudy } from "@/sanity/case-studies";
+import { getCaseStudy, getCaseStudySlugs } from "@/sanity/case-studies";
 import { CASE_STUDY } from "@/sanity/fixtures";
 
-import { generateMetadata } from "./page";
+import { generateMetadata, generateStaticParams, NO_CASE_STUDIES_SLUG } from "./page";
 
 // The data layer is tested on its own; here only the metadata built from it matters
 vi.mock("@/sanity/case-studies", () => ({ getCaseStudy: vi.fn(), getCaseStudySlugs: vi.fn() }));
 
 const props = (slug: string) =>
   ({ params: Promise.resolve({ slug }) }) as Parameters<typeof generateMetadata>[0];
+
+describe("case study generateStaticParams", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns a page for every case study", async () => {
+    vi.mocked(getCaseStudySlugs).mockResolvedValue([
+      { slug: "first", _updatedAt: "2026-12-01T00:00:00Z" },
+      { slug: "second", _updatedAt: "2026-12-02T00:00:00Z" },
+    ]);
+
+    await expect(generateStaticParams()).resolves.toEqual([{ slug: "first" }, { slug: "second" }]);
+  });
+
+  it("never returns an empty list, which would fail the build", async () => {
+    vi.mocked(getCaseStudySlugs).mockResolvedValue([]);
+
+    await expect(generateStaticParams()).resolves.toEqual([{ slug: NO_CASE_STUDIES_SLUG }]);
+  });
+});
 
 describe("case study generateMetadata", () => {
   beforeEach(() => {

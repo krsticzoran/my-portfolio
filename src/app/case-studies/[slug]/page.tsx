@@ -8,9 +8,14 @@ import { getCaseStudy, getCaseStudySlugs } from "@/sanity/case-studies";
 
 // The articles that exist at build time get a static page each. A case study published later is
 // rendered on its first visit and then kept, so it doesn't need a new deploy.
-// With Cache Components this must return at least one slug: an empty list fails the build.
+// With Cache Components this must return at least one slug: an empty list fails the build, and with
+// it every deploy. So with no case studies it returns a slug that has no article: its page is the
+// 404 page, and nothing links to it.
+export const NO_CASE_STUDIES_SLUG = "no-case-studies-yet";
+
 export async function generateStaticParams() {
   const slugs = await getCaseStudySlugs();
+  if (slugs.length === 0) return [{ slug: NO_CASE_STUDIES_SLUG }];
   return slugs.map(({ slug }) => ({ slug }));
 }
 
