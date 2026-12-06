@@ -26,6 +26,7 @@ export const PROJECT: Project = {
     height: 900,
     hotspot: { x: 0.5, y: 0.3 },
   },
+  caseStudySlug: null,
 };
 
 // One case study as the GROQ query returns it: a heading, a paragraph with a link, and an image
