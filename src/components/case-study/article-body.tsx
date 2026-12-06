@@ -24,8 +24,10 @@ const components: PortableTextComponents = {
     h3: ({ children }) => (
       <h3 className="mt-8 mb-3 text-xl sm:text-2xl font-semibold text-foreground">{children}</h3>
     ),
+    // A border can't be a gradient, so the line is a pseudo-element with the same pink → violet
+    // gradient as the lines of the code block at the top of the home page
     blockquote: ({ children }) => (
-      <blockquote className="my-8 border-l-4 border-violet-500 pl-5 italic text-zinc-200">
+      <blockquote className="relative my-8 pl-6 italic text-zinc-200 before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-pink-500 before:to-violet-600">
         {children}
       </blockquote>
     ),
