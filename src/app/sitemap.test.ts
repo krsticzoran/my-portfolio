@@ -5,6 +5,8 @@ import { getCaseStudySlugs } from "@/sanity/case-studies";
 import sitemap from "./sitemap";
 
 vi.mock("@/sanity/case-studies", () => ({ getCaseStudySlugs: vi.fn() }));
+// Outside Next, cacheTag/cacheLife would throw
+vi.mock("next/cache", () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
 
 describe("sitemap", () => {
   beforeEach(() => {
