@@ -28,8 +28,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
 
-  // "max": stale-while-revalidate, so no visitor ever waits for Sanity
-  for (const tag of parsed.data.tags) revalidateTag(tag, "max");
+  // { expire: 0 }: the tagged data is gone right away, so the next request rebuilds with fresh data.
+  // Not "max" (stale-while-revalidate): pages read data from a second cache layer ("use cache"),
+  // and with "max" a page rebuild could get that layer's stale copy too. That happened to the
+  // sitemap after a case study publish. Next's docs recommend { expire: 0 } for webhooks.
+  for (const tag of parsed.data.tags) revalidateTag(tag, { expire: 0 });
 
   return NextResponse.json({ revalidated: parsed.data.tags });
 }

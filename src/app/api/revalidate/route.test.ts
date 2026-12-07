@@ -39,7 +39,8 @@ describe("POST /api/revalidate", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ revalidated: ["skills"] });
-    expect(revalidateTag).toHaveBeenCalledWith("skills", "max");
+    // Expired right away, not stale-while-revalidate, so no page is rebuilt from a stale copy
+    expect(revalidateTag).toHaveBeenCalledWith("skills", { expire: 0 });
   });
 
   it("rejects a request signed with a different secret", async () => {
