@@ -108,7 +108,10 @@ export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
 export async function getCaseStudySlugs(): Promise<{ slug: string; _updatedAt: string }[]> {
   "use cache";
   cacheTag("caseStudy");
-  cacheLife("max");
+  // "hours", not "max": on Vercel the sitemap kept rebuilding with the slugs from build time and
+  // ignored revalidateTag("caseStudy") (not reproducible locally; under investigation). With an
+  // hour at most, the sitemap fixes itself even when the webhook revalidation doesn't reach it.
+  cacheLife("hours");
 
   const slugs = await client.fetch(CASE_STUDY_SLUGS_QUERY);
   return caseStudySlugsSchema.parse(slugs);
