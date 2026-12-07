@@ -1,4 +1,4 @@
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getCaseStudy, getCaseStudySlugs } from "./case-studies";
@@ -122,6 +122,15 @@ describe("getCaseStudySlugs", () => {
 
     await expect(getCaseStudySlugs()).resolves.toEqual(slugs);
     expect(cacheTag).toHaveBeenCalledWith("caseStudy");
+  });
+
+  it("keeps the slugs for an hour at most, so the sitemap fixes itself", async () => {
+    sanityReturns([]);
+
+    await getCaseStudySlugs();
+
+    // Not "max": on Vercel the webhook revalidation didn't reach the sitemap's cached slugs
+    expect(cacheLife).toHaveBeenCalledWith("hours");
   });
 
   it("returns an empty list when there are no case studies", async () => {
