@@ -104,15 +104,29 @@ export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
   return caseStudySchema.nullable().parse(caseStudy);
 }
 
-// Every published slug: for generateStaticParams and the sitemap
+// Every published slug, for generateStaticParams
 export async function getCaseStudySlugs(): Promise<{ slug: string; _updatedAt: string }[]> {
   "use cache";
   cacheTag("caseStudy");
-  // "hours", not "max": on Vercel the sitemap kept rebuilding with the slugs from build time and
-  // ignored revalidateTag("caseStudy") (not reproducible locally; under investigation). With an
-  // hour at most, the sitemap fixes itself even when the webhook revalidation doesn't reach it.
-  cacheLife("hours");
+  cacheLife("max");
 
   const slugs = await client.fetch(CASE_STUDY_SLUGS_QUERY);
+  return caseStudySlugsSchema.parse(slugs);
+}
+
+// The same list for the sitemap, through the older fetch cache instead of "use cache".
+// On Vercel the sitemap kept rebuilding with the "use cache" data from build time: neither
+// revalidateTag("caseStudy") with { expire: 0 } nor a one-hour cacheLife refreshed it, while pages
+// refreshed fine and `next start` locally worked. It matches an open Next.js bug where build-time
+// "use cache" data is resumed without its tags (vercel/next.js#101927). Another Next + Sanity site
+// fixed the same sitemap symptom with tagged fetch queries (mheob/tsg-irlich-web#709).
+// Move back to "use cache" once that bug is fixed.
+export async function getSitemapCaseStudies(): Promise<{ slug: string; _updatedAt: string }[]> {
+  const slugs = await client.fetch(
+    CASE_STUDY_SLUGS_QUERY,
+    {},
+    // Cached by Next's data cache with the same tag the webhook revalidates; the hour is a fallback
+    { cache: "force-cache", next: { tags: ["caseStudy"], revalidate: 3600 } }
+  );
   return caseStudySlugsSchema.parse(slugs);
 }

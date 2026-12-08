@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCaseStudySlugs } from "@/sanity/case-studies";
+import { getSitemapCaseStudies } from "@/sanity/case-studies";
 
 import sitemap from "./sitemap";
 
-vi.mock("@/sanity/case-studies", () => ({ getCaseStudySlugs: vi.fn() }));
-// Outside Next, cacheTag/cacheLife would throw
-vi.mock("next/cache", () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
+vi.mock("@/sanity/case-studies", () => ({ getSitemapCaseStudies: vi.fn() }));
 
 describe("sitemap", () => {
   beforeEach(() => {
@@ -14,7 +12,7 @@ describe("sitemap", () => {
   });
 
   it("lists the home page and every case study with its real last change", async () => {
-    vi.mocked(getCaseStudySlugs).mockResolvedValue([
+    vi.mocked(getSitemapCaseStudies).mockResolvedValue([
       { slug: "learn-plus-strapi-to-payload", _updatedAt: "2026-12-03T17:27:48Z" },
     ]);
 
@@ -28,7 +26,7 @@ describe("sitemap", () => {
   });
 
   it("gives the home page no lastModified, so it never claims a change that didn't happen", async () => {
-    vi.mocked(getCaseStudySlugs).mockResolvedValue([]);
+    vi.mocked(getSitemapCaseStudies).mockResolvedValue([]);
 
     const [home] = await sitemap();
 
@@ -36,7 +34,7 @@ describe("sitemap", () => {
   });
 
   it("lists only the home page when there are no case studies", async () => {
-    vi.mocked(getCaseStudySlugs).mockResolvedValue([]);
+    vi.mocked(getSitemapCaseStudies).mockResolvedValue([]);
 
     await expect(sitemap()).resolves.toHaveLength(1);
   });
