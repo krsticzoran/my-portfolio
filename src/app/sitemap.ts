@@ -1,14 +1,22 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 
-import { getSitemapCaseStudies } from "@/sanity/case-studies";
+import { getCaseStudySlugs } from "@/sanity/case-studies";
 
 const baseUrl = "https://zkrstic.dev";
 
-// Built once and served as a static file. The case study list comes from Next's fetch cache with
-// the "caseStudy" tag, so when the Sanity webhook revalidates that tag, the sitemap is rebuilt with
-// the new articles (see getSitemapCaseStudies for why it isn't "use cache").
+// Rendered on every request, from cached data. On Vercel the sitemap as a static (prerendered)
+// route was never rebuilt after a publish: it kept the build-time file whatever cache the data used
+// ("use cache" with tags, { expire: 0 }, cacheLife, the fetch cache). Metadata routes are sent with
+// `max-age=0, must-revalidate` (vercel/next.js#61616), so `age: 0` only meant the CDN asked the
+// server again, which returned the same file. Making the route itself dynamic is cheap: the data
+// still comes from getCaseStudySlugs' cache, which the webhook refreshes with the "caseStudy" tag,
+// so Sanity is asked only after a publish.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const caseStudies = await getSitemapCaseStudies();
+  // Request time from here on: the route is not prerendered at build
+  await connection();
+
+  const caseStudies = await getCaseStudySlugs();
 
   return [
     // No lastModified: new Date() would claim a change on every regeneration, and Google ignores

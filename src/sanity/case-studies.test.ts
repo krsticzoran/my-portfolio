@@ -1,7 +1,7 @@
 import { cacheTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCaseStudy, getCaseStudySlugs, getSitemapCaseStudies } from "./case-studies";
+import { getCaseStudy, getCaseStudySlugs } from "./case-studies";
 import { client } from "./client";
 import { CASE_STUDY } from "./fixtures";
 
@@ -129,35 +129,5 @@ describe("getCaseStudySlugs", () => {
     sanityReturns([]);
 
     await expect(getCaseStudySlugs()).resolves.toEqual([]);
-  });
-});
-
-describe("getSitemapCaseStudies", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("returns every slug with its last update", async () => {
-    const slugs = [{ slug: "learn-plus-strapi-to-payload", _updatedAt: "2026-12-07T12:17:58Z" }];
-    sanityReturns(slugs);
-
-    await expect(getSitemapCaseStudies()).resolves.toEqual(slugs);
-  });
-
-  it("caches through Next's fetch cache with the tag the webhook revalidates", async () => {
-    sanityReturns([]);
-
-    await getSitemapCaseStudies();
-
-    // Not "use cache": on Vercel that kept the sitemap on build-time data (see the function)
-    expect(client.fetch).toHaveBeenCalledWith(
-      expect.any(String),
-      {},
-      {
-        cache: "force-cache",
-        next: { tags: ["caseStudy"], revalidate: 3600 },
-      }
-    );
-    expect(cacheTag).not.toHaveBeenCalled();
   });
 });
