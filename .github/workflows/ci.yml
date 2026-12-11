@@ -55,10 +55,11 @@ jobs:
     timeout-minutes: 15
     # Playwright's own image already has the browsers and the Linux libraries they need.
     # Installing them on the runner went through apt, and a slow Ubuntu mirror could hang that
-    # for 15+ minutes. The tag must match @playwright/test in package.json: after a Playwright
-    # bump, e2e fails with a "browser not found" error until this tag is updated too.
+    # for 15+ minutes. Keep the tag equal to @playwright/test in package.json and update it with
+    # every Playwright bump. A mismatch does not always fail: patch releases usually ship the same
+    # browsers, so e2e can stay green while the versions drift apart.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     env:
       # The container runs as root, and Firefox refuses a HOME that belongs to another user
       HOME: /root
